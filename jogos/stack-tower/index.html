@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>Stack Tower</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#0f1630" />
+    <link rel="icon" href="icon-192.png" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+  </head>
+  <body>
+    <canvas id="game" data-yes2-canvas></canvas>
+
+    <div id="loading" class="screen">
+      <div class="logo">STACK<span>TOWER</span></div>
+      <div class="bar"><div id="bar-fill"></div></div>
+    </div>
+
+    <div id="menu" class="screen" hidden>
+      <div class="logo">STACK<span>TOWER</span></div>
+      <p id="t-tap" class="hint">Tap to drop the block</p>
+      <p class="best"><span id="t-best">Best</span>: <strong id="menu-best">0</strong></p>
+    </div>
+
+    <div id="over" class="screen" hidden>
+      <p id="t-over" class="title">The tower fell!</p>
+      <p class="score-big" id="over-score">0</p>
+      <p class="best"><span id="t-best2">Best</span>: <strong id="over-best">0</strong></p>
+      <p id="new-best" class="new-best" hidden>New best!</p>
+      <button id="btn-continue" class="btn btn-ad">▶ <span id="t-continue">Continue</span></button>
+      <button id="btn-again" class="btn"><span id="t-again">Play again</span></button>
+    </div>
+
+    <div id="score" hidden>0</div>
+
+    <!-- Standalone build: no ads, scores saved on the device. -->
+    <script src="yes2sdk-standalone.js"></script>
+    <!-- @yes2games/js runtime layer (window.Yes2Runtime). Ships with the game; it is not the SDK. -->
+    <script src="yes2-runtime.js"></script>
+    <script src="main.js"></script>
+    <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
+  </body>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jogos de Ives Silva</title>
+<meta name="description" content="Orbit Hop, Merge Drop e Stack Tower: jogos grátis para jogar no navegador e instalar no celular.">
+<meta name="theme-color" content="#0b1024">
+<link rel="icon" href="orbit-hop/icon-192.png">
+<style>
+/* VOICE: arcade de fim de tarde, direto e alegre
+   IDEA: a vitrine de um fliperama — três máquinas lado a lado, cada uma com sua cor
+   PICTURE: as capas dos próprios jogos, grandes, como telas das máquinas
+   COLOUR and TYPE: noite azul-marinho, amarelo-ficha como acento; Baloo 2 nos títulos, Inter no texto
+   LAYOUT: título curto, três cartões que viram coluna no celular, instruções de instalação embaixo */
+:root{--bg:#0b1024;--card:#141b3a;--ink:#f4f6ff;--muted:#aab3d6;--accent:#ffcf4a;--line:#26305c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#1d2a66 0%,var(--bg) 60%);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;min-height:100vh}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+<style>
+header{max-width:1100px;margin:0 auto;padding:clamp(32px,6vw,72px) 20px 8px;text-align:center}
+h1{font:800 clamp(34px,6vw,52px)/1.05 "Baloo 2",system-ui,sans-serif;margin:0 0 10px;text-wrap:balance}
+h1 span{color:var(--accent)}
+.lead{color:var(--muted);margin:0 auto;max-width:560px}
+</style>
+<header>
+  <h1>Jogue agora, <span>de graça</span></h1>
+  <p class="lead">Três jogos rápidos para o celular ou o computador. Toque em um para jogar, ou instale como app e jogue até sem internet.</p>
+</header>
+
+<style>
+.grid{max-width:1100px;margin:28px auto 0;padding:0 20px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;transition:transform .15s}
+.card:hover{transform:translateY(-4px)}
+.card img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.body{padding:16px 18px 20px;display:flex;flex-direction:column;gap:10px;flex:1}
+.card h2{font:800 26px/1.1 "Baloo 2",system-ui,sans-serif;margin:0}
+.card p{margin:0;color:var(--muted)}
+.play{margin-top:auto;display:block;text-align:center;background:var(--accent);color:#0b1024;font-weight:700;text-decoration:none;padding:13px 16px;border-radius:12px;min-height:44px}
+.play:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main class="grid">
+  <article class="card">
+    <img src="orbit-hop-capa.png" alt="Capa do Orbit Hop: planetas no espaço">
+    <div class="body">
+      <h2>Orbit Hop</h2>
+      <p>Sua estrela gira em volta de um planeta. Toque na hora certa para pular para o próximo, sem se perder no espaço.</p>
+      <a class="play" href="orbit-hop/">Jogar Orbit Hop</a>
+    </div>
+  </article>
+  <article class="card">
+    <img src="merge-drop-capa.png" alt="Capa do Merge Drop: blocos numerados">
+    <div class="body">
+      <h2>Merge Drop</h2>
+      <p>Solte blocos nas colunas. Números iguais se juntam e dobram, em reações em cadeia. Até onde você chega?</p>
+      <a class="play" href="merge-drop/">Jogar Merge Drop</a>
+    </div>
+  </article>
+  <article class="card">
+    <img src="stack-tower-capa.png" alt="Capa do Stack Tower: torre de blocos coloridos">
+    <div class="body">
+      <h2>Stack Tower</h2>
+      <p>Um bloco desliza de um lado para o outro. Toque para soltar e empilhe a torre mais alta que conseguir.</p>
+      <a class="play" href="stack-tower/">Jogar Stack Tower</a>
+    </div>
+  </article>
+</main>
+
+<style>
+.install{max-width:1100px;margin:40px auto 0;padding:0 20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.box{border:1px solid var(--line);border-radius:16px;padding:18px 20px;background:rgba(20,27,58,.6)}
+.box h3{margin:0 0 8px;font:800 20px/1.2 "Baloo 2",system-ui,sans-serif}
+.box ol{margin:0;padding-left:20px;color:var(--muted)}
+.box b{color:var(--ink)}
+@media(max-width:820px){.install{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="install" aria-label="Como instalar no celular">
+  <div class="box">
+    <h3>Instalar no Android</h3>
+    <ol>
+      <li>Abra o jogo no <b>Chrome</b>.</li>
+      <li>Toque no menu <b>⋮</b> no canto superior.</li>
+      <li>Escolha <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</li>
+    </ol>
+  </div>
+  <div class="box">
+    <h3>Instalar no iPhone</h3>
+    <ol>
+      <li>Abra o jogo no <b>Safari</b>.</li>
+      <li>Toque em <b>Compartilhar</b> (o quadrado com a seta).</li>
+      <li>Escolha <b>Adicionar à Tela de Início</b>.</li>
+    </ol>
+  </div>
+</section>
+
+<style>
+footer{max-width:1100px;margin:44px auto 0;padding:24px 20px 40px;border-top:1px solid var(--line);color:var(--muted);text-align:center}
+footer a{color:var(--accent)}
+</style>
+<footer>
+  <p>Desenvolvedor de jogos? O código-fonte destes jogos, pronto para personalizar e publicar, está à venda em <a href="https://ives-silva.itch.io">ives-silva.itch.io</a>.</p>
+  <p>Feito por Ives Silva.</p>
+</footer>
+</body>
+</html>
