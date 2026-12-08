@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2350"/><stop offset="1" stop-color="#070b1a"/></linearGradient>
+    <radialGradient id="p1" cx="35%" cy="35%" r="65%"><stop offset="0" stop-color="#8fb6ff"/><stop offset="1" stop-color="#2b4fa8"/></radialGradient>
+    <radialGradient id="p2" cx="35%" cy="35%" r="65%"><stop offset="0" stop-color="#ff9fe0"/><stop offset="1" stop-color="#a02a7d"/></radialGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <g fill="#fff" opacity=".7"><circle cx="70" cy="80" r="3"/><circle cx="420" cy="60" r="2.5"/><circle cx="460" cy="300" r="3"/><circle cx="60" cy="420" r="2.5"/><circle cx="300" cy="470" r="2"/><circle cx="210" cy="40" r="2"/></g>
+  <circle cx="370" cy="150" r="62" fill="url(#p2)"/>
+  <circle cx="190" cy="330" r="90" fill="url(#p1)"/>
+  <ellipse cx="190" cy="330" rx="148" ry="38" fill="none" stroke="#ffd36b" stroke-width="10" transform="rotate(-20 190 330)" opacity=".85"/>
+  <circle cx="190" cy="330" r="128" fill="none" stroke="#ffcf4a" stroke-width="5" stroke-dasharray="14 18" opacity=".55"/>
+  <path d="M290 250 L345 195" stroke="#ffe08a" stroke-width="8" stroke-linecap="round" opacity=".6"/>
+  <circle cx="290" cy="250" r="22" fill="#ffe08a"/>
+</svg>

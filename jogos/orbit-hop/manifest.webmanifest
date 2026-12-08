@@ -1,0 +1,20 @@
+{
+  "name": "Orbit Hop",
+  "short_name": "Orbit Hop",
+  "description": "Pule de planeta em planeta com um toque.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#070b1a",
+  "theme_color": "#070b1a",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
