@@ -17,7 +17,7 @@
 :root{color-scheme:dark;--bg:#0B110E;--panel:#111A15;--card:#141C18;--card2:#1A2420;--line:#22302A;--line2:#2C3D35;--ink:#EAF2ED;--mut:#9AAFA3;--dim:#7F948A;--g:#3DDC97;--b:#8AB4FF;--o:#FF9F6B}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
-button,input{font:inherit;color:inherit}button{cursor:pointer}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:2px solid var(--g);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -50,8 +50,8 @@ p{margin:0}
 .seg button{height:40px;border-radius:9px;border:none;background:transparent;color:var(--mut);font-size:14px;font-weight:600}
 .seg button.on{background:#2A3B33;color:var(--ink)}
 label.f{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--mut)}
-input.t{height:48px;padding:0 12px;border-radius:12px;border:1px solid var(--line2);background:#0B110E;font-size:16px;width:100%}
-input.t::placeholder{color:#6F847A}
+input.t,textarea.t{height:48px;padding:0 12px;border-radius:12px;border:1px solid var(--line2);background:#0B110E;font-size:16px;width:100%}
+input.t::placeholder,textarea.t::placeholder{color:#6F847A}
 .bar{height:8px;border-radius:999px;background:var(--line);overflow:hidden;display:flex;gap:2px}
 .bar i{display:block;height:100%}
 .list{display:flex;flex-direction:column;gap:8px}
@@ -78,7 +78,7 @@ input.t::placeholder{color:#6F847A}
 .legend{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 14px;font-size:12px;color:var(--mut)}
 .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 /* Navegação, folhas, aviso */
-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
 nav button{height:66px;border:none;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--dim);font-size:11px;font-weight:600}
 nav button.on{color:var(--g)}
 .veil{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;z-index:10}
@@ -92,6 +92,17 @@ nav button.on{color:var(--g)}
 .bars .c span{margin-top:4px;font-size:10px;color:var(--mut);height:13px}
 .opt{text-align:left;padding:12px;border-radius:16px;border:2px solid var(--line);background:var(--card);display:flex;flex-direction:column;gap:4px}
 .opt.on{border-color:var(--g);background:#12261C}
+.agstrip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.agd{height:62px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0}
+.agd b{font:700 17px 'Space Grotesk',sans-serif;color:var(--ink)}
+.agd i{width:6px;height:6px;border-radius:50%}
+.agd.today{border-color:var(--gLine,#1F4A36)}
+.agd.on{background:#12261C;border-color:var(--g);color:#9FD8BD}
+.agc{flex:none;width:44px;height:44px;border-radius:12px;border:2px solid var(--line2);background:transparent;color:#0B110E;font-size:20px;font-weight:800}
+.agc.on{background:var(--g);border-color:var(--g)}
+.agt{border:none;background:none;text-align:left;padding:6px 4px;min-height:44px;justify-content:center}
+.agn{font-size:15px;font-weight:600;overflow-wrap:anywhere}
+.agi.done .agn{text-decoration:line-through;color:var(--dim)}
 .av{flex:none;width:40px;height:40px;border-radius:50%;color:#0B110E;font:700 16px 'Space Grotesk',sans-serif;display:flex;align-items:center;justify-content:center}
 </style>
 
@@ -140,8 +151,8 @@ const COLORS = [['#3DDC97', 'Verde'], ['#8AB4FF', 'Azul'], ['#F5C451', 'Âmbar']
 /* ---------- estado ---------- */
 const S = {
   backend: 'local', db: null, uid: null, name: '',
-  profile: null, days: {}, view: 'loading', tab: 'hoje',
-  onb: null, ui: { heroMoney: false, picker: false, sheet: null, period: 'semana', lossCat: 'Redes sociais', toast: null, price: '', item: '', confirm: null, pf: null, sim: null }
+  profile: null, days: {}, agenda: { items: [] }, view: 'loading', tab: 'hoje',
+  onb: null, ui: { heroMoney: false, picker: false, sheet: null, period: 'semana', lossCat: 'Redes sociais', toast: null, price: '', item: '', confirm: null, pf: null, sim: null, ag: null, agImp: null, agDay: null, agCheer: null, agLast: -1 }
 };
 const newProfile = () => ({
   v: 1, createdAt: keyOf(new Date()), onboarded: false,
@@ -156,9 +167,222 @@ const day = (k) => S.days[k] || (S.days[k] = { sessions: [], lost: [], exp: [], 
 
 /* ---------- persistência ---------- */
 const LS = { get(k) { try { return JSON.parse(localStorage.getItem('tim.' + k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem('tim.' + k, JSON.stringify(v)); } catch (e) {} } };
+/* sync-helpers:start */
+// Lista do que foi gravado no aparelho e ainda não chegou na conta.
+const PENDING_KEY = 'tim.pending';
+/** Junta o perfil da conta com um perfil feito no aparelho sem conexão.
+ *  O mais novo vale, mas a data de início fica a mais antiga, para os dias anteriores continuarem contando. */
+function mergeProfile(dbP, localP) {
+  if (!dbP) return localP;
+  if (!localP) return dbP;
+  if (localP.onboarded === false) return localP; // "Apagar tudo e recomeçar" feito sem conexão
+  const a = dbP.createdAt, b = localP.createdAt;
+  return Object.assign({}, localP, { createdAt: a && b ? (a < b ? a : b) : (a || b) });
+}
+/** O que usar ao abrir: o que está na conta, mais o que ficou pendente no aparelho (e deve ser enviado). */
+function syncPlan(dbDocs, localDocs, pendingIds) {
+  const merged = Object.assign({}, dbDocs), upload = [];
+  // Pendentes, e também o que existe só no aparelho (gravado antes desta lista existir).
+  const ids = new Set(pendingIds || []);
+  for (const id of Object.keys(localDocs)) if (!(id in dbDocs)) ids.add(id);
+  for (const id of ids) {
+    const lv = localDocs[id];
+    if (lv === undefined || lv === null) continue;
+    merged[id] = id === 'profile' ? mergeProfile(dbDocs.profile, lv) : lv;
+    upload.push(id);
+  }
+  return { merged, upload };
+}
+/* sync-helpers:end */
+/* bulk-helpers:start */
+// Lançar dias anteriores (de uma data a outra), a partir das anotações da pessoa.
+const BULK_MAX_DAYS = 62;
+const bkPad = (n) => String(n).padStart(2, '0');
+const bkKey = (d) => d.getFullYear() + '-' + bkPad(d.getMonth() + 1) + '-' + bkPad(d.getDate());
+const bkDate = (k) => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+const bkWeekday = (k) => { const g = bkDate(k).getDay(); return g >= 1 && g <= 5; };
+/** Datas de `from` até `to`, as duas incluídas. Não passa de hoje nem de 62 dias. */
+function bulkRange(from, to, todayK) {
+  const ok = (k) => /^\d{4}-\d{2}-\d{2}$/.test(k || '');
+  if (!ok(from) || !ok(to)) return { keys: [], error: 'Escolha a data inicial e a final.' };
+  if (from > to) return { keys: [], error: 'A data inicial vem depois da final.' };
+  if (to > todayK) return { keys: [], error: 'A data final não pode passar de hoje.' };
+  const keys = [];
+  for (const d = bkDate(from); bkKey(d) <= to; d.setDate(d.getDate() + 1)) {
+    keys.push(bkKey(d));
+    if (keys.length > BULK_MAX_DAYS) return { keys: [], error: 'Escolha até ' + BULK_MAX_DAYS + ' dias por vez.' };
+  }
+  return { keys, error: '' };
+}
+/** Valores iniciais de cada dia, a partir do que já está salvo. */
+function bulkRows(keys, days) {
+  const rows = {};
+  for (const k of keys) {
+    const d = days[k] || {};
+    const ext = (d.sessions || []).filter(x => x.bulk).reduce((a, x) => a + (x.end - x.start) / 3600000, 0);
+    const lost = (d.lost || []).filter(x => x.bulk).reduce((a, x) => a + x.min, 0);
+    rows[k] = { work: bkWeekday(k) && !d.off, ext: Math.round(ext * 100) / 100, lost };
+  }
+  return rows;
+}
+/** Monta os dias com o lançamento. Lançar de novo o mesmo dia troca o lançamento anterior, sem somar duas vezes. */
+function bulkApply(days, keys, rows, kind, lossCat) {
+  const out = {};
+  for (const k of keys) {
+    const r = rows[k] || {};
+    const prev = days[k] || {};
+    const d = JSON.parse(JSON.stringify({ sessions: [], lost: [], exp: [], off: false, ...prev }));
+    d.sessions = d.sessions.filter(x => !x.bulk);
+    d.lost = d.lost.filter(x => !x.bulk);
+    if (bkWeekday(k)) { d.work = !!r.work; d.off = !r.work; }
+    const h = Math.min(18, Math.max(0, Number(r.ext) || 0));
+    if (h > 0 && kind) {
+      const start = bkDate(k).getTime() + 6 * 3600000;
+      d.sessions.push({ id: 'b' + k, n: kind.n, r: kind.r, start, end: start + Math.round(h * 3600000), bulk: true });
+    }
+    const m = Math.min(1440, Math.max(0, Math.round(Number(r.lost) || 0)));
+    if (m > 0) d.lost.push({ id: 'bl' + k, cat: lossCat, min: m, at: bkDate(k).getTime() + 12 * 3600000, bulk: true });
+    out[k] = d;
+  }
+  return out;
+}
+/* bulk-helpers:end */
+/* agenda-helpers:start */
+// Agenda de atividades pessoais: qualquer coisa que a pessoa queira fazer, num dia e, se quiser, num horário.
+const agPad = (n) => String(n).padStart(2, '0');
+const agKey = (d) => d.getFullYear() + '-' + agPad(d.getMonth() + 1) + '-' + agPad(d.getDate());
+const agDate = (k) => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+const AG_CHEERS = [
+  'Muito bem, vamos seguir assim, estamos progredindo!',
+  'Mais uma feita! Cada passo conta.',
+  'Isso aí! Você está dando conta do recado.',
+  'Feito! Seu tempo está rendendo.',
+  'Boa! Uma a menos na lista.',
+  'Mandou bem! Segue nesse ritmo.',
+  'Concluída! Constância é o que leva longe.',
+  'Ótimo trabalho! O progresso está aparecendo.'
+];
+const AG_ALL_DONE = [
+  'Tudo de hoje concluído! Dia muito bem aproveitado.',
+  'Lista de hoje zerada! Você merece um descanso.'
+];
+/** Confere o que foi digitado e devolve a atividade pronta, ou um erro. */
+function agendaItem(form, id) {
+  const t = String((form && form.t) || '').trim().slice(0, 120);
+  if (!t) return { error: 'Escreva o que você vai fazer.' };
+  const d = String(form.d || '');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return { error: 'Escolha o dia.' };
+  const h = String(form.h || '').trim();
+  if (h && !/^([01]\d|2[0-3]):[0-5]\d$/.test(h)) return { error: 'Horário inválido. Use, por exemplo, 14:30.' };
+  return { error: '', item: { id, t, d, h, note: String(form.note || '').trim().slice(0, 300), done: false, doneAt: null } };
+}
+const agByTime = (a, b) => (a.h || '99:99').localeCompare(b.h || '99:99') || a.t.localeCompare(b.t);
+/** Atividades de um dia: primeiro as com horário, em ordem, depois as sem horário. */
+function agendaDay(items, k) { return items.filter(x => x.d === k).sort(agByTime); }
+/** O que ficou para trás: dias anteriores, ainda não feito. */
+function agendaOverdue(items, todayK) { return items.filter(x => !x.done && x.d < todayK).sort((a, b) => a.d.localeCompare(b.d) || agByTime(a, b)); }
+/** Os 7 dias da semana (segunda a domingo) que contém o dia k. */
+function agendaWeek(k) {
+  const d = agDate(k), back = (d.getDay() + 6) % 7, out = [];
+  d.setDate(d.getDate() - back);
+  for (let i = 0; i < 7; i++) { out.push(agKey(d)); d.setDate(d.getDate() + 1); }
+  return out;
+}
+/** Quanto a pessoa já avançou: hoje, na semana e em dias seguidos concluindo algo. */
+function agendaProgress(items, todayK) {
+  const today = items.filter(x => x.d === todayK);
+  const doneDay = (x) => x.done && x.doneAt ? agKey(new Date(x.doneAt)) : null;
+  const week = new Set(agendaWeek(todayK));
+  const doneDays = new Set(items.map(doneDay).filter(Boolean));
+  let streak = 0;
+  const d = agDate(todayK);
+  if (!doneDays.has(todayK)) d.setDate(d.getDate() - 1);
+  while (doneDays.has(agKey(d))) { streak++; d.setDate(d.getDate() - 1); }
+  return {
+    todayDone: today.filter(x => x.done).length,
+    todayTotal: today.length,
+    weekDone: items.filter(x => week.has(doneDay(x))).length,
+    streak
+  };
+}
+/** Mensagem de incentivo ao concluir. r de 0 a 1 escolhe a frase; não repete a última (lastIdx). */
+function agendaCheer(prog, lastIdx, r) {
+  const tail = prog.streak >= 2 ? ' ' + prog.streak + ' dias seguidos.' : '';
+  if (prog.todayTotal > 0 && prog.todayDone === prog.todayTotal) {
+    return { text: AG_ALL_DONE[Math.floor(r * AG_ALL_DONE.length) % AG_ALL_DONE.length] + tail, idx: -1 };
+  }
+  let i = Math.floor(r * AG_CHEERS.length) % AG_CHEERS.length;
+  if (i === lastIdx) i = (i + 1) % AG_CHEERS.length;
+  const left = prog.todayTotal ? ' ' + prog.todayDone + ' de ' + prog.todayTotal + ' de hoje.' : '';
+  return { text: AG_CHEERS[i] + left + tail, idx: i };
+}
+/** Marca ou desmarca como feita. */
+function agendaToggle(items, id, nowMs) {
+  return items.map(x => x.id !== id ? x : Object.assign({}, x, { done: !x.done, doneAt: x.done ? null : nowMs }));
+}
+const AG_DOW = { domingo: 0, dom: 0, segunda: 1, seg: 1, terca: 2, ter: 2, quarta: 3, qua: 3, quinta: 4, qui: 4, sexta: 5, sex: 5, sabado: 6, sab: 6 };
+const agPlain = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+/** Lê um "quando" escrito à mão, como "segunda 9h", "amanhã 14:30" ou "15/12". Devolve null se não entender. */
+function agendaWhen(txt, todayK) {
+  const w = agPlain(txt).replace(/-feira/g, '').replace(/[,;]/g, ' ').trim().split(/\s+/).filter(Boolean);
+  if (!w.length) return null;
+  let d = '', h = '';
+  for (const t of w) {
+    let m;
+    if (t === 'hoje') d = todayK;
+    else if (t === 'amanha') { const x = agDate(todayK); x.setDate(x.getDate() + 1); d = agKey(x); }
+    else if (t in AG_DOW) { const x = agDate(todayK); x.setDate(x.getDate() + (AG_DOW[t] - x.getDay() + 7) % 7); d = agKey(x); }
+    else if ((m = t.match(/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?$/))) {
+      const t0 = agDate(todayK); let y = m[3] ? +m[3] : t0.getFullYear(); if (y < 100) y += 2000;
+      let x = new Date(y, +m[2] - 1, +m[1]);
+      if (x.getMonth() !== +m[2] - 1) return null;
+      if (!m[3] && agKey(x) < todayK) x = new Date(y + 1, +m[2] - 1, +m[1]);
+      d = agKey(x);
+    }
+    else if ((m = t.match(/^(\d{1,2})(?:h|:)(\d{2})?h?$/)) && +m[1] < 24 && +(m[2] || 0) < 60) h = agPad(+m[1]) + ':' + agPad(+(m[2] || 0));
+    else if (t === 'as' || t === 'a' || t === 'de' || t === 'ate') continue;
+    else return null;
+  }
+  return d || h ? { d, h } : null;
+}
+/** Lê uma lista colada (uma atividade por linha). Marcadores como "-", "•" ou "1." saem;
+ *  um "(segunda 9h)" no fim vira dia e horário. Linhas repetidas ou já na agenda no mesmo dia ficam de fora. */
+function agendaImport(items, text, defaultK, todayK, mkId) {
+  const added = [], seen = new Set(items.map(x => x.d + '|' + agPlain(x.t)));
+  let skipped = 0;
+  for (const raw of String(text || '').split(/\r?\n/)) {
+    let t = raw.replace(/^\s*(?:[-*•·–]|\d+[.)]|\[[ xX]?\])\s*/, '').trim();
+    if (!t) continue;
+    let d = defaultK, h = '';
+    const m = t.match(/^(.*?)\s*\(([^()]*)\)\s*$/);
+    if (m && m[1]) { const w = agendaWhen(m[2], todayK); if (w) { t = m[1].trim(); if (w.d) d = w.d; h = w.h; } }
+    const r = agendaItem({ t, d, h }, mkId());
+    if (r.error) { skipped++; continue; }
+    const key = r.item.d + '|' + agPlain(r.item.t);
+    if (seen.has(key)) { skipped++; continue; }
+    seen.add(key); added.push(r.item);
+  }
+  return { added, skipped };
+}
+/* agenda-helpers:end */
+function pendingIds() { try { return JSON.parse(localStorage.getItem(PENDING_KEY)) || []; } catch (e) { return []; } }
+function markPending(id, on) {
+  try { const s = new Set(pendingIds()); if (on) s.add(id); else s.delete(id); localStorage.setItem(PENDING_KEY, JSON.stringify([...s])); } catch (e) {}
+}
+function readLocalDocs() {
+  const out = {};
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k === 'tim.profile' || k === 'tim.agenda' || (k && k.startsWith('tim.day-'))) { const v = LS.get(k.slice(4)); if (v) out[k.slice(4)] = v; }
+    }
+  } catch (e) {}
+  return out;
+}
 const pending = {}, writing = {};
 function persist(docId, value) {
   LS.set(docId, value);
+  markPending(docId, true);
   if (S.backend !== 'db') return;
   pending[docId] = value;
   if (writing[docId]) return;
@@ -166,7 +390,10 @@ function persist(docId, value) {
     writing[docId] = true;
     while (pending[docId] !== undefined) {
       const v = pending[docId]; delete pending[docId];
-      try { await S.db.collection('data/users/' + S.uid).doc(docId).set({ json: JSON.stringify(v), at: Date.now() }); } catch (e) { console.warn('save', docId, e); }
+      try {
+        await S.db.collection('data/users/' + S.uid).doc(docId).set({ json: JSON.stringify(v), at: Date.now() });
+        if (pending[docId] === undefined) markPending(docId, false);
+      } catch (e) { console.warn('save', docId, e); }
     }
     writing[docId] = false;
   };
@@ -174,34 +401,54 @@ function persist(docId, value) {
 }
 const saveProfile = () => persist('profile', S.profile);
 const saveDay = (k) => persist('day-' + k, S.days[k]);
+const saveAgenda = () => persist('agenda', S.agenda);
+
+const wait = (ms) => new Promise(r => setTimeout(r, ms));
+const timeout = (ms) => new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms));
+/** Abre a conta, com até 3 tentativas. Devolve null se não conseguir. */
+async function connectDb() {
+  if (!(window.claude && claude.use)) return null;
+  for (let i = 0; i < 3; i++) {
+    try {
+      const [db, user] = await Promise.race([Promise.all([claude.use('db'), claude.use('user')]), timeout(15000)]);
+      if (!db || !user) throw new Error('sem conta');
+      const uid = await user.id();
+      let name = '';
+      try { const me = await user.me(); name = (me && me.name) || ''; } catch (e) {}
+      const snap = await Promise.race([db.collection('data/users/' + uid).get(), timeout(15000)]);
+      return { db, uid, name, snap };
+    } catch (e) { console.warn('db', i + 1, e); if (i < 2) await wait(1500); }
+  }
+  return null;
+}
 
 async function boot() {
-  let db = null, user = null;
-  try {
-    if (window.claude && claude.use) {
-      const t = new Promise(r => setTimeout(() => r(null), 10000));
-      [db, user] = await Promise.all([Promise.race([claude.use('db'), t]), Promise.race([claude.use('user'), t])]);
+  S.view = 'loading'; render();
+  const conn = await connectDb();
+  const local = readLocalDocs();
+  S.profile = null; S.days = {}; S.agenda = { items: [] };
+  if (conn) {
+    S.db = conn.db; S.uid = conn.uid; S.name = conn.name; S.backend = 'db'; S.offline = false;
+    const dbDocs = {};
+    conn.snap.docs.forEach(d => { try { const v = JSON.parse(d.data().json); if (v) dbDocs[d.id] = v; } catch (e) {} });
+    const plan = syncPlan(dbDocs, local, pendingIds());
+    for (const id of Object.keys(plan.merged)) {
+      const v = plan.merged[id];
+      if (id === 'profile') S.profile = v; else if (id === 'agenda') S.agenda = v; else if (id.startsWith('day-')) S.days[id.slice(4)] = v;
+      if (!plan.upload.includes(id)) LS.set(id, v); // cópia no aparelho igual à da conta
     }
-  } catch (e) { db = null; }
-  if (db && user) {
-    try {
-      S.uid = await user.id();
-      const me = await user.me(); S.name = (me && me.name) || '';
-      const snap = await Promise.race([db.collection('data/users/' + S.uid).get(), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 10000))]);
-      S.db = db; S.backend = 'db';
-      snap.docs.forEach(d => {
-        let v = null; try { v = JSON.parse(d.data().json); } catch (e) {}
-        if (!v) return;
-        if (d.id === 'profile') S.profile = v; else if (d.id.startsWith('day-')) S.days[d.id.slice(4)] = v;
-      });
-    } catch (e) { console.warn('db', e); S.backend = 'local'; S.db = null; }
-  }
-  if (S.backend === 'local') {
-    S.profile = LS.get('profile');
-    try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('tim.day-')) S.days[k.slice(8)] = LS.get(k.slice(4)); } } catch (e) {}
+    plan.upload.forEach(id => persist(id, plan.merged[id])); // envia o que ficou só no aparelho
+  } else {
+    S.backend = 'local'; S.db = null;
+    S.offline = !!(window.claude && claude.use); // dentro do Claude, mas a conta não abriu
+    S.profile = local.profile || null;
+    for (const id of Object.keys(local)) if (id.startsWith('day-')) S.days[id.slice(4)] = local[id];
+    if (local.agenda) S.agenda = local.agenda;
   }
   if (S.profile) S.profile = Object.assign(newProfile(), S.profile);
-  S.view = S.profile && S.profile.onboarded ? 'app' : 'welcome';
+  if (!S.agenda || !Array.isArray(S.agenda.items)) S.agenda = { items: [] };
+  if (S.offline && !(S.profile && S.profile.onboarded)) S.view = 'offline';
+  else S.view = S.profile && S.profile.onboarded ? 'app' : 'welcome';
   render();
 }
 
@@ -222,17 +469,54 @@ function income(p) {
   const hourly = hours > 0 ? month / hours : (apo > 0 ? apo / (16 * 30) : 0);
   return { month, hours, fixed, apo, hourly, fixedMonth, fixedHours };
 }
+/* sess-helpers:start */
+// Atividade extra: pode estar programada (começa depois), contando, pausada ou concluída.
+// pausedMs guarda o tempo já pausado; pausedAt marca uma pausa em andamento.
+function sessSec(s, nowMs) {
+  const until = Math.min(s.end == null ? nowMs : s.end, nowMs);
+  let ms = until - s.start - (s.pausedMs || 0);
+  if (s.pausedAt != null) ms -= Math.max(0, until - Math.max(s.pausedAt, s.start));
+  return Math.max(0, ms / 1000);
+}
+function sessState(s, nowMs) {
+  if (s.start > nowMs) return 'agendado';
+  if (s.end != null && s.end <= nowMs) return 'concluido';
+  if (s.pausedAt != null) return 'pausado';
+  return 'contando';
+}
+function sessPause(s, nowMs) { if (sessState(s, nowMs) === 'contando') s.pausedAt = nowMs; return s; }
+function sessResume(s, nowMs) {
+  if (s.pausedAt != null) { s.pausedMs = (s.pausedMs || 0) + Math.max(0, nowMs - Math.max(s.pausedAt, s.start)); s.pausedAt = null; }
+  return s;
+}
+function sessStop(s, nowMs) { sessResume(s, nowMs); if (s.end == null || s.end > nowMs) s.end = Math.max(s.start, nowMs); return s; }
+function parseHM(t) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(t || '').trim());
+  if (!m) return null;
+  const h = +m[1], mi = +m[2];
+  return h > 23 || mi > 59 ? null : h * 60 + mi;
+}
+// Monta um horário de hoje (ou do dia dado): "18:00" até "21:00". Serve para lançar depois ou programar.
+function sessSlot(dayDate, fromHM, toHM) {
+  const a = parseHM(fromHM), b = parseHM(toHM);
+  if (a == null || b == null) return { error: 'Preencha o início e o fim.' };
+  if (b <= a) return { error: 'O fim precisa ser depois do início.' };
+  if (b - a > 18 * 60) return { error: 'Use no máximo 18 horas num horário.' };
+  const base = new Date(dayDate.getFullYear(), dayDate.getMonth(), dayDate.getDate());
+  return { start: base.getTime() + a * 60000, end: base.getTime() + b * 60000 };
+}
+/* sess-helpers:end */
 function workday(k) { const d = dateOf(k).getDay(); return d >= 1 && d <= 5 && !(S.days[k] && S.days[k].off); }
 function dayStats(k, nowSec) {
   const inc = income(); const dd = S.days[k] || { sessions: [], lost: [], exp: [] };
   const isToday = k === keyOf(new Date());
   const t = isToday ? nowSec : 86400;
   let fixedSec = 0, fixedMoney = 0, normal = 0;
-  const createdOk = k >= S.profile.createdAt;
+  const createdOk = k >= S.profile.createdAt || !!(S.days[k] && S.days[k].work);
   if (workday(k) && createdOk) for (const f of inc.fixed) { const s = fixedSecUntil(f.s, t); fixedSec += s; fixedMoney += s / 3600 * f.rate; normal += fixedDaySec(f.s); }
   let extraSec = 0, extraMoney = 0;
   const nowMs = Date.now();
-  for (const s of dd.sessions) { const sec = Math.max(0, ((s.end || nowMs) - s.start) / 1000); extraSec += sec; extraMoney += sec / 3600 * s.r; }
+  for (const s of dd.sessions) { const sec = sessSec(s, nowMs); extraSec += sec; extraMoney += sec / 3600 * s.r; }
   const lostMin = dd.lost.reduce((a, l) => a + l.min, 0);
   const spent = dd.exp.reduce((a, e) => a + e.v, 0);
   const apoMoney = inc.apo / 30;
@@ -355,24 +639,39 @@ function hojeHTML() {
     <div class="row between sm"><span class="num" style="font-weight:600">${hm(shown)}</span><span class="mut">+${money(shown / 3600 * f.rate)}</span></div>
     ${isWeek ? `<button class="chip" data-a="toggleOff" style="align-self:flex-start">${dd.off ? 'Desfazer folga' : 'Hoje não trabalhei (folga/feriado)'}</button>` : ''}</div>`;
   }).join('');
+  const nowMs0 = Date.now();
   const sessions = dd.sessions.map(s => {
-    const on = !s.end, sec = ((s.end || Date.now()) - s.start) / 1000, st = new Date(s.start);
-    return `<div class="card" style="border:1px solid ${on ? '#2A3E5C' : 'transparent'}"><div class="row between" style="align-items:flex-start"><div class="col" style="gap:2px"><b style="font-size:15px">${esc(s.n)}</b><span class="xs mut">${on ? 'Começou às ' + pad(st.getHours()) + ':' + pad(st.getMinutes()) : pad(st.getHours()) + ':' + pad(st.getMinutes()) + ' – ' + pad(new Date(s.end).getHours()) + ':' + pad(new Date(s.end).getMinutes())} · ${money(s.r)}/h</span></div><span class="tag" style="background:#18223A;color:var(--b)">${on ? 'Contando agora' : 'Concluído'}</span></div>
-    <div class="row between"><div class="col" style="gap:2px"><span class="num" style="font-size:20px" data-live="sess" data-id="${s.id}">${hms(sec)}</span><span class="xs mut" data-live="sessm" data-id="${s.id}">+${money(sec / 3600 * s.r)}</span></div>
-    ${on ? `<button class="btn" data-a="stopSess" data-v="${s.id}" style="background:var(--b);color:#0B1220">Parar</button>` : `<button class="x" data-a="delSess" data-v="${s.id}" aria-label="Apagar atividade">×</button>`}</div></div>`;
+    const stt = sessState(s, nowMs0), sec = sessSec(s, nowMs0), st = new Date(s.start), hhmm = (d) => pad(d.getHours()) + ':' + pad(d.getMinutes());
+    const when = s.end != null ? hhmm(st) + ' – ' + hhmm(new Date(s.end)) : 'Começou às ' + hhmm(st);
+    const tag = { agendado: 'Programado', contando: 'Contando agora', pausado: 'Pausado', concluido: 'Concluído' }[stt];
+    const live = stt === 'contando' || stt === 'pausado';
+    const btns = stt === 'contando' ? `<div class="row" style="gap:6px"><button class="btn ghost" data-a="pauseSess" data-v="${s.id}" style="width:auto;padding:0 14px">Pausar</button><button class="btn" data-a="stopSess" data-v="${s.id}" style="width:auto;padding:0 14px;background:var(--b);color:#0B1220">Parar</button></div>`
+      : stt === 'pausado' ? `<div class="row" style="gap:6px"><button class="btn" data-a="resumeSess" data-v="${s.id}" style="width:auto;padding:0 14px">Continuar</button><button class="btn ghost" data-a="stopSess" data-v="${s.id}" style="width:auto;padding:0 14px">Parar</button></div>`
+      : `<button class="x" data-a="delSess" data-v="${s.id}" aria-label="${stt === 'agendado' ? 'Cancelar horário' : 'Apagar atividade'}">×</button>`;
+    return `<div class="card" style="border:1px solid ${live ? '#2A3E5C' : 'transparent'}"><div class="row between" style="align-items:flex-start"><div class="col" style="gap:2px"><b style="font-size:15px">${esc(s.n)}</b><span class="xs mut">${when} · ${money(s.r)}/h</span></div><span class="tag" style="background:#18223A;color:var(--b)">${tag}</span></div>
+    <div class="row between"><div class="col" style="gap:2px"><span class="num" style="font-size:20px" data-live="sess" data-id="${s.id}">${stt === 'agendado' ? 'Conta sozinho às ' + hhmm(st) : hms(sec)}</span><span class="xs mut" data-live="sessm" data-id="${s.id}">${stt === 'agendado' ? 'vale ' + money((s.end - s.start) / 3600000 * s.r) + ' no total' : '+' + money(sec / 3600 * s.r)}</span></div>
+    ${btns}</div></div>`;
   }).join('');
-  const picker = S.ui.picker ? `<div class="card" style="background:#121A26;border:1px solid #2A3E5C"><div class="row between"><b style="font-size:14px">O que você vai fazer agora?</b><button class="x" data-a="picker" aria-label="Fechar">×</button></div>
-    ${S.profile.kinds.map(kd => `<button class="btn ghost" data-a="startSess" data-v="${kd.id}" style="display:flex;justify-content:space-between;align-items:center;background:#18223A;border-color:#2A3E5C"><span>${esc(kd.n)}</span><span style="color:var(--b);font-weight:500">${money(kd.r)}/h ▸</span></button>`).join('')}
-    <span class="xs" style="color:#8C9CB3">O cronômetro começa ao tocar e soma ao seu dia. Valores e tipos ficam em Ajustes.</span></div>`
+  const ex = S.ui.ex;
+  const picker = S.ui.picker && ex ? `<div class="card" style="background:#121A26;border:1px solid #2A3E5C"><div class="row between"><b style="font-size:14px">Atividade extra</b><button class="x" data-a="picker" aria-label="Fechar">×</button></div>
+    <span class="xs mut">O que vai fazer</span><div class="chips">${S.profile.kinds.map(kd => `<button class="chip ${ex.kind === kd.id ? 'on' : ''}" data-a="exKind" data-v="${kd.id}">${esc(kd.n)}</button>`).join('')}</div>
+    <label class="f">Quanto quer ganhar por hora (R$)<input class="t" inputmode="decimal" data-in="exR" value="${esc(ex.r)}" placeholder="0,00"></label>
+    <button class="btn" data-a="exNow">Começar agora</button>
+    <span class="xs mut" style="margin-top:4px">Ou escolha um horário de hoje, já feito ou para mais tarde</span>
+    <div class="row" style="gap:8px"><label class="f" style="flex:1">De<input class="t" type="time" data-in="exFrom" value="${esc(ex.from)}"></label><label class="f" style="flex:1">Até<input class="t" type="time" data-in="exTo" value="${esc(ex.to)}"></label></div>
+    ${ex.err ? `<span class="xs" style="color:var(--o)">${esc(ex.err)}</span>` : ''}
+    <button class="btn ghost" data-a="exSlot">Salvar horário</button>
+    <span class="xs" style="color:#8C9CB3">Um horário para mais tarde começa a contar sozinho na hora marcada. O valor padrão de cada atividade fica em Ajustes.</span></div>`
     : `<button class="btn dash" data-a="picker" style="min-height:52px">+ Começar atividade extra</button>`;
   const lostList = dd.lost.slice().reverse().map(l => `<div class="item"><div class="grow"><span style="font-size:14px;font-weight:600">${esc(l.cat)}</span><span class="xs mut">${hmShort(l.min * 60)} perdidos</span></div><span class="num" style="font-size:14px;color:var(--o);font-weight:600">−${money(l.min * pm)}</span><button class="x" data-a="delLost" data-v="${l.id}" aria-label="Apagar registro">×</button></div>`).join('');
   return `<div class="row between" style="align-items:flex-start"><div class="col" style="gap:2px"><span class="xs" style="font-family:'Space Grotesk',sans-serif;font-weight:700;color:var(--mut);letter-spacing:.2px">Time i<span style="color:var(--g)">$</span> Money</span><h1 style="font-size:24px">Hoje</h1><span class="sm mut">${DOW[now.getDay()]}, ${now.getDate()} de ${MON[now.getMonth()]}</span></div>
-  <span class="tag" style="background:#17241D;color:${dd.sessions.some(s => !s.end) || d.fixedSec > 0 && d.fixedSec < d.normal ? 'var(--g)' : 'var(--mut)'};padding:5px 10px;font-size:12px" id="livetag">${dd.sessions.some(s => !s.end) ? '● Contando' : '● Ao vivo'}</span></div>
+  <span class="tag" style="background:#17241D;color:${dd.sessions.some(s => sessState(s, nowMs0) === 'contando') || d.fixedSec > 0 && d.fixedSec < d.normal ? 'var(--g)' : 'var(--mut)'};padding:5px 10px;font-size:12px" id="livetag">${dd.sessions.some(s => sessState(s, nowMs0) === 'contando') ? '● Contando' : '● Ao vivo'}</span></div>
   <section class="hero" id="hero">${heroHTML()}</section>
   <div class="grid2">
     <button class="gcard" data-a="flip" style="text-align:left;color:var(--ink)"><span class="xs" style="color:#9FD8BD">${S.ui.heroMoney ? 'Em tempo, isso é' : 'Em dinheiro, isso vale'}</span><span class="num" style="font-size:20px;color:var(--g)" id="flipv">${S.ui.heroMoney ? hm(d.total) : money(d.totalMoney + d.apoMoney)}</span><span class="xs" style="color:#9FD8BD">${S.ui.heroMoney ? 'Toque para voltar' : 'Toque para ver no contador'}</span></button>
     <div class="card" style="gap:4px"><span class="xs mut">Seu minuto vale</span><span class="num" style="font-size:20px">${pm > 0 ? money(pm) : '—'}</span><span class="xs mut">${pm > 0 ? money(inc.hourly) + ' por hora' : 'Configure sua renda'}</span></div>
   </div>
+  ${agendaHojeCard()}
   <div class="col" style="gap:10px"><span class="label">Atividades de hoje</span>${fixedCards}${sessions}${picker}
   ${!inc.fixed.length && !dd.sessions.length ? '<p class="xs mut">Sem trabalho fixo configurado: o contador soma as atividades que você cronometrar.</p>' : ''}</div>
   <div class="col" style="gap:10px"><div class="row between"><span class="label">Tempo perdido hoje</span><span class="sm" style="color:var(--o)">${hmShort(d.lostMin * 60)} · −${money(d.lostMin * pm)}</span></div>
@@ -380,6 +679,72 @@ function hojeHTML() {
   <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${[15, 30, 60].map(m => `<button class="btn warn" data-a="addLost" data-v="${m}">+${m === 60 ? '1 hora' : m + ' min'}</button>`).join('')}</div>
   ${lostList ? `<div class="list">${lostList}</div>` : ''}</div>
   <button class="card" data-a="sheet" data-v="price" style="flex-direction:row;align-items:center;justify-content:space-between;border:none;color:var(--ink);text-align:left"><div class="col" style="gap:2px"><b style="font-size:14px">Quanto custa em tempo?</b><span class="xs mut">Converta um preço em horas de trabalho${d.spent ? ' · hoje: ' + money(d.spent) : ''}</span></div><span style="color:var(--g);font-size:20px">▸</span></button>`;
+}
+
+function agRow(x, todayK) {
+  const late = !x.done && x.d < todayK, d = agDate(x.d);
+  const when = [late ? pad(d.getDate()) + '/' + pad(d.getMonth() + 1) : '', x.h].filter(Boolean).join(' · ');
+  return `<div class="item agi ${x.done ? 'done' : ''}" style="padding:6px 8px 6px 6px"><button class="agc ${x.done ? 'on' : ''}" data-a="agDone" data-v="${x.id}" aria-pressed="${x.done}" aria-label="${x.done ? 'Desmarcar' : 'Marcar como feita'}: ${esc(x.t)}">${x.done ? '✓' : ''}</button>
+  <button class="grow agt" data-a="agEdit" data-v="${x.id}" aria-label="Editar ${esc(x.t)}"><span class="agn">${esc(x.t)}</span>${when || x.note ? `<span class="xs mut">${[when, x.note].filter(Boolean).map(esc).join(' · ')}</span>` : ''}</button>
+  ${late ? `<button class="chip" data-a="agToday" data-v="${x.id}" style="flex:none;padding:0 10px">Para hoje</button>` : ''}</div>`;
+}
+function agendaHTML() {
+  const now = new Date(), todayK = keyOf(now), items = S.agenda.items;
+  const sel = S.ui.agDay || todayK, week = agendaWeek(sel), pr = agendaProgress(items, todayK);
+  const list = agendaDay(items, sel), late = sel === todayK ? agendaOverdue(items, todayK) : [];
+  const pct = pr.todayTotal ? Math.round(100 * pr.todayDone / pr.todayTotal) : 0;
+  const sd = dateOf(sel), selLabel = sel === todayK ? 'Hoje' : DOW[sd.getDay()] + ', ' + sd.getDate() + ' de ' + MON[sd.getMonth()];
+  const strip = week.map(k => {
+    const d = dateOf(k), n = items.filter(x => x.d === k), open = n.filter(x => !x.done).length;
+    return `<button class="agd ${k === sel ? 'on' : ''} ${k === todayK ? 'today' : ''}" data-a="agPick" data-v="${k}" aria-label="${DOW[d.getDay()]} ${d.getDate()}${n.length ? ', ' + n.length + ' atividade(s)' : ''}"><span class="xs">${DOW[d.getDay()].slice(0, 3)}</span><b>${d.getDate()}</b><i style="background:${!n.length ? 'transparent' : open ? 'var(--b)' : 'var(--g)'}"></i></button>`;
+  }).join('');
+  const msg = S.ui.agCheer || (pr.todayTotal === 0 ? 'Anote o que você quer fazer hoje. Cada coisa concluída conta.' : pr.todayDone === pr.todayTotal ? 'Tudo de hoje concluído. Muito bem!' : pr.todayDone ? 'Bom ritmo. Faltam ' + (pr.todayTotal - pr.todayDone) + ' para fechar o dia.' : 'Comece pela mais simples e ganhe embalo.');
+  return `<div class="row between" style="align-items:flex-start"><div class="col" style="gap:2px"><h1 style="font-size:24px">Agenda</h1><span class="sm mut">Suas atividades, do jeito que você quiser</span></div>
+  <button class="btn" data-a="agNew" style="min-height:44px">+ Nova</button></div>
+  <div class="gcard" style="gap:8px" id="ag-prog"><div class="row between" style="align-items:baseline"><span class="sm" style="color:#9FD8BD">Hoje</span><span class="num" style="font-size:22px;color:var(--g)">${pr.todayDone} de ${pr.todayTotal}</span></div>
+    <div class="bar"><i style="width:${pct}%;background:var(--g)"></i></div>
+    <p class="sm" style="color:var(--ink)" role="status">${esc(msg)}</p>
+    <div class="row xs" style="color:#9FD8BD;gap:14px"><span>${pr.weekDone} concluída(s) esta semana</span>${pr.streak ? `<span>${pr.streak} dia(s) seguido(s)</span>` : ''}</div></div>
+  <div class="row between"><button class="x" data-a="agWeek" data-v="-7" aria-label="Semana anterior">‹</button><span class="sm mut">${dateOf(week[0]).getDate()}/${pad(dateOf(week[0]).getMonth() + 1)} a ${dateOf(week[6]).getDate()}/${pad(dateOf(week[6]).getMonth() + 1)}${sel !== todayK ? ` · <button class="chip" data-a="agPick" data-v="${todayK}" style="min-height:30px;padding:0 10px">Ir para hoje</button>` : ''}</span><button class="x" data-a="agWeek" data-v="7" aria-label="Próxima semana">›</button></div>
+  <div class="agstrip">${strip}</div>
+  ${late.length ? `<div class="col" style="gap:8px"><span class="label" style="color:var(--o)">Ficaram para trás (${late.length})</span><div class="list">${late.map(x => agRow(x, todayK)).join('')}</div></div>` : ''}
+  <div class="col" style="gap:8px"><span class="label">${esc(selLabel)}</span>
+  ${list.length ? `<div class="list">${list.map(x => agRow(x, todayK)).join('')}</div>` : `<p class="sm mut">Nada marcado${sel === todayK ? ' para hoje' : ' neste dia'}.</p>`}
+  <div class="row" style="gap:8px"><button class="btn dash" data-a="agNew" style="min-height:48px;flex:1">+ Adicionar ${sel === todayK ? 'para hoje' : 'neste dia'}</button><button class="btn ghost" data-a="agImport" style="min-height:48px">Colar lista</button></div></div>
+  <p class="note">Anote qualquer coisa: trabalho, estudos, casa, saúde, recados. Toque numa atividade para mudar o dia, o horário ou apagar.</p>`;
+}
+function agendaSheetHTML() {
+  const f = S.ui.ag, todayK = keyOf(new Date()), t = new Date(); t.setDate(t.getDate() + 1);
+  const tomorrowK = keyOf(t);
+  return `<h2 style="font-size:18px">${f.id ? 'Editar atividade' : 'Nova atividade'}</h2>
+    <label class="f">O que você vai fazer<input class="t" data-in="agT" value="${esc(f.t)}" placeholder="Ex.: enviar propostas na Workana" maxlength="120"></label>
+    <div class="chips"><button class="chip ${f.d === todayK ? 'on' : ''}" data-a="agQuick" data-v="${todayK}">Hoje</button><button class="chip ${f.d === tomorrowK ? 'on' : ''}" data-a="agQuick" data-v="${tomorrowK}">Amanhã</button></div>
+    <div class="row"><label class="f" style="flex:1.3">Dia<input class="t" type="date" data-in="agD" value="${esc(f.d)}"></label><label class="f" style="flex:1">Horário (opcional)<input class="t" type="time" data-in="agH" value="${esc(f.h)}"></label></div>
+    <label class="f">Observação (opcional)<input class="t" data-in="agNote" value="${esc(f.note)}" placeholder="Ex.: depende de mim" maxlength="300"></label>
+    ${f.error ? `<p class="sm" style="color:var(--o)" role="alert">${esc(f.error)}</p>` : ''}
+    <button class="btn" data-a="agSave">${f.id ? 'Salvar' : 'Adicionar à agenda'}</button>
+    ${f.id ? '<button class="btn warn" data-a="agDel">Apagar atividade</button>' : ''}`;
+}
+function agendaImportHTML() {
+  const f = S.ui.agImp, todayK = keyOf(new Date()), t = new Date(); t.setDate(t.getDate() + 1);
+  const tomorrowK = keyOf(t), r = agendaImport(S.agenda.items, f.text, f.d, todayK, () => 'x');
+  const dated = r.added.filter(x => x.d !== f.d || x.h).length;
+  return `<h2 style="font-size:18px">Colar uma lista</h2>
+    <p class="sm mut">Uma atividade por linha. Se no fim da linha tiver dia ou horário entre parênteses, como (segunda 9h) ou (15/12 14:30), ele é usado.</p>
+    <textarea class="t" data-in="agPaste" rows="8" placeholder="Pagar a conta de luz&#10;Enviar propostas (segunda 9h)&#10;Ligar para o dentista (amanhã)" style="height:auto;padding:10px 12px;resize:vertical;line-height:1.4">${esc(f.text)}</textarea>
+    <span class="label">Sem dia na linha, vai para</span>
+    <div class="row" style="gap:8px"><button class="chip ${f.d === todayK ? 'on' : ''}" data-a="agImpDay" data-v="${todayK}">Hoje</button><button class="chip ${f.d === tomorrowK ? 'on' : ''}" data-a="agImpDay" data-v="${tomorrowK}">Amanhã</button><input class="t" type="date" data-in="agImpD" value="${esc(f.d)}" aria-label="Dia das atividades sem dia" style="height:40px;flex:1"></div>
+    <p class="xs mut" id="ag-imp-sum">${agImportSummary(r, dated)}</p>
+    <button class="btn" data-a="agImpSave">Adicionar à agenda</button>`;
+}
+function agImportSummary(r, dated) {
+  if (!r.added.length && !r.skipped) return 'Cole ou digite as atividades acima.';
+  return r.added.length + ' atividade(s) para adicionar' + (dated ? ', ' + dated + ' com dia ou horário próprio' : '') + (r.skipped ? ' · ' + r.skipped + ' repetida(s) ficam de fora' : '') + '.';
+}
+function agendaHojeCard() {
+  const todayK = keyOf(new Date()), pr = agendaProgress(S.agenda.items, todayK), late = agendaOverdue(S.agenda.items, todayK).length;
+  if (!pr.todayTotal && !late) return '';
+  return `<button class="card" data-a="tab" data-v="agenda" style="flex-direction:row;align-items:center;justify-content:space-between;border:none;color:var(--ink);text-align:left"><div class="col" style="gap:2px"><b style="font-size:14px">Agenda de hoje</b><span class="xs mut">${pr.todayDone} de ${pr.todayTotal} feita(s)${late ? ' · ' + late + ' ficaram para trás' : ''}</span></div><span style="color:var(--g);font-size:20px">▸</span></button>`;
 }
 
 function rangeKeys(period) {
@@ -407,6 +772,7 @@ function resumoHTML() {
   <div class="seg">${[['dia', 'Hoje'], ['semana', '7 dias'], ['mes', 'Este mês']].map(([k, l]) => `<button class="${per === k ? 'on' : ''}" data-a="period" data-v="${k}">${l}</button>`).join('')}</div>
   <div class="card" style="padding:18px;gap:4px"><span class="sm mut">Tempo produtivo</span><span class="num" style="font-size:38px;letter-spacing:-1px">${hm(tot)}</span><span class="sm mut">vale <b style="color:var(--g)">${money(mon)}</b>${ex ? ' · extras somaram ' + hm(ex) : ''}</span></div>
   <div class="card"><h2>${per === 'dia' ? 'Fixo e extras hoje' : 'Horas por dia'}</h2>${bars}</div>
+  <button class="btn dash" data-a="bkOpen">+ Lançar dias anteriores</button>
   <div class="grid2">
     <div class="card" style="gap:4px"><span class="xs mut">Tempo perdido</span><span class="num" style="font-size:20px;color:var(--o)">${hmShort(lost * 60)}</span><span class="xs mut">deixou de gerar ${money(lost * pm)}</span></div>
     <div class="card" style="gap:4px"><span class="xs mut">${tot >= normal ? 'Acima do normal' : 'Abaixo do normal'}</span><span class="num" style="font-size:20px;color:${tot >= normal ? 'var(--b)' : 'var(--o)'}">${(tot >= normal ? '+' : '−') + hmShort(Math.abs(tot - normal))}</span><span class="xs mut">comparado à sua jornada</span></div>
@@ -531,11 +897,49 @@ function sheetHTML() {
     <label class="f">Valor (R$)<input class="t" inputmode="decimal" data-in="price" value="${esc(S.ui.price)}" placeholder="0,00"></label>
     <div class="card" style="background:#1E1612;gap:2px"><span class="xs" style="color:#C9A898">Isso custa do seu trabalho</span><span class="num" style="font-size:28px;color:var(--o)" id="price-t">${p > 0 && pm > 0 ? hm(p / pm * 60) : '—'}</span><span class="xs" style="color:#C9A898" id="price-d">${priceDays(p)}</span></div>
     <button class="btn" data-a="addExp">Registrar como gasto de hoje</button>`;
+  } else if (sh === 'bulk') {
+    inner = bulkHTML();
+  } else if (sh === 'agenda') {
+    inner = agendaSheetHTML();
+  } else if (sh === 'agImport') {
+    inner = agendaImportHTML();
   } else if (sh === 'confirm') {
-    inner = `<h2 style="font-size:18px">${S.ui.confirm === 'all' ? 'Apagar tudo?' : 'Apagar os registros de hoje?'}</h2><p class="sm mut">${S.ui.confirm === 'all' ? 'Seu perfil, metas, pessoas e todo o histórico serão apagados. Não dá para desfazer.' : 'As atividades extras, o tempo perdido e os gastos de hoje serão apagados.'}</p>
+    inner = `<h2 style="font-size:18px">${S.ui.confirm === 'all' ? 'Apagar tudo?' : 'Apagar os registros de hoje?'}</h2><p class="sm mut">${S.ui.confirm === 'all' ? 'Seu perfil, metas, pessoas, agenda e todo o histórico serão apagados. Não dá para desfazer.' : 'As atividades extras, o tempo perdido e os gastos de hoje serão apagados.'}</p>
     <button class="btn warn" data-a="doReset">Sim, apagar</button>`;
   }
-  return `<div class="veil" data-a="closeSheet"><div class="sheet" role="dialog" aria-modal="true" data-stop="1"><div class="grab"></div>${inner}<button class="btn ghost" data-a="closeSheet">${sh === 'confirm' ? 'Cancelar' : 'Pronto'}</button></div></div>`;
+  return `<div class="veil" data-a="closeSheet"><div class="sheet" role="dialog" aria-modal="true" data-stop="1"><div class="grab"></div>${inner}<button class="btn ghost" data-a="closeSheet">${sh === 'confirm' || sh === 'agenda' || sh === 'agImport' ? 'Cancelar' : 'Pronto'}</button></div></div>`;
+}
+function bulkKeys() { const b = S.ui.bk; return bulkRange(b.from, b.to, keyOf(new Date())); }
+function bulkLoad() { const r = bulkKeys(); S.ui.bk.rows = bulkRows(r.keys, S.days); }
+function bulkHTML() {
+  const b = S.ui.bk, r = bulkKeys(), p = S.profile;
+  const kind = p.kinds.find(x => x.id === b.kind) || p.kinds[0];
+  const work = r.keys.filter(k => bkWeekday(k) && b.rows[k] && b.rows[k].work).length;
+  const ext = r.keys.reduce((a, k) => a + (Number(b.rows[k] && b.rows[k].ext) || 0), 0);
+  const rows = r.keys.map(k => {
+    const row = b.rows[k] || { work: false, ext: 0, lost: 0 }, d = dateOf(k), wd = bkWeekday(k);
+    const lab = DOW[d.getDay()].slice(0, 3) + ' ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1);
+    return `<div class="row" style="gap:6px;padding:6px 0;border-top:1px solid var(--line)"><span class="sm" style="width:72px;flex:none">${lab}</span>
+      ${wd ? `<button class="chip ${row.work ? 'on' : ''}" data-a="bkWork" data-v="${k}" style="flex:none;padding:0 10px">${row.work ? 'Trabalhei' : 'Folga'}</button>` : '<span class="xs mut" style="width:86px;flex:none">fim de semana</span>'}
+      <input class="t" inputmode="decimal" data-in="bkExt" data-k="${k}" value="${row.ext ? String(row.ext).replace('.', ',') : ''}" placeholder="0" aria-label="Horas extras em ${lab}" style="height:40px;flex:1;min-width:0">
+      <input class="t" inputmode="numeric" data-in="bkLost" data-k="${k}" value="${row.lost || ''}" placeholder="0" aria-label="Minutos perdidos em ${lab}" style="height:40px;flex:1;min-width:0"></div>`;
+  }).join('');
+  return `<h2 style="font-size:18px">Lançar dias anteriores</h2>
+    <p class="sm mut">Escolha o período e preencha cada dia com suas anotações. Fica salvo na sua conta${S.backend === 'db' ? '' : ' (agora, neste aparelho)'}.</p>
+    <div class="chips"><button class="chip" data-a="bkQuick" data-v="mes">Este mês</button><button class="chip" data-a="bkQuick" data-v="7">Últimos 7 dias</button></div>
+    <div class="row"><label class="f" style="flex:1">De<input class="t" type="date" data-in="bkFrom" value="${esc(b.from)}" max="${keyOf(new Date())}"></label><label class="f" style="flex:1">Até<input class="t" type="date" data-in="bkTo" value="${esc(b.to)}" max="${keyOf(new Date())}"></label></div>
+    ${r.error ? `<p class="sm" style="color:var(--o)">${esc(r.error)}</p>` : `
+    <span class="label">Horas extras contam como</span>
+    <div class="chips">${p.kinds.map(k => `<button class="chip ${kind && k.id === kind.id ? 'on' : ''}" data-a="bkKind" data-v="${esc(k.id)}">${esc(k.n)} · ${money(k.r)}/h</button>`).join('')}</div>
+    <span class="label">Tempo perdido conta como</span>
+    <div class="chips">${LOSS.map(c => `<button class="chip lo ${b.loss === c ? 'on' : ''}" data-a="bkLoss" data-v="${esc(c)}">${c}</button>`).join('')}</div>
+    <div class="row" style="gap:6px"><span class="xs mut" style="width:72px;flex:none">Todos</span><button class="chip" data-a="bkAllWork" style="flex:none;padding:0 10px">Trabalhei</button>
+      <input class="t" inputmode="decimal" data-in="bkAllExt" placeholder="extras h" aria-label="Horas extras para todos os dias" style="height:40px;flex:1;min-width:0">
+      <input class="t" inputmode="numeric" data-in="bkAllLost" placeholder="perdido min" aria-label="Minutos perdidos para todos os dias" style="height:40px;flex:1;min-width:0"></div>
+    <div class="row xs mut" style="gap:6px"><span style="width:72px;flex:none">Dia</span><span style="width:86px;flex:none">Horário fixo</span><span style="flex:1">Extras (h)</span><span style="flex:1">Perdido (min)</span></div>
+    <div class="col" style="gap:0">${rows}</div>
+    <p class="xs mut">${r.keys.length} dia(s) · ${work} com horário fixo · ${hm(ext * 3600)} de extras. Lançar de novo o mesmo dia troca o lançamento anterior.</p>
+    <button class="btn" data-a="bkSave">Salvar ${r.keys.length} dia(s)</button>`}`;
 }
 function priceDays(p) {
   const inc = income(), dayH = inc.hours > 0 ? inc.hours / (5 * W) : 8, perDay = inc.hourly * dayH;
@@ -546,6 +950,7 @@ function priceDays(p) {
 
 const NAV = [
   ['hoje', 'Hoje', '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'],
+  ['agenda', 'Agenda', '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M8.5 14.5l2 2 4-4"/>'],
   ['resumo', 'Resumo', '<path d="M5 20V11M12 20V5M19 20v-7"/>'],
   ['casa', 'Casa', '<path d="M3 11l9-7 9 7M5 10v10h14V10"/>'],
   ['metas', 'Metas', '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>'],
@@ -557,8 +962,10 @@ function render() {
   let html;
   if (S.view === 'welcome') html = welcomeHTML();
   else if (S.view === 'onb') html = onbHTML();
+  else if (S.view === 'offline') html = `<main><h1 style="font-size:24px">Não consegui abrir sua conta</h1><p class="mut">Seus dias salvos estão na sua conta. Para não começar do zero, tente de novo em alguns segundos.</p><button class="btn" data-a="retryDb">Tentar de novo</button></main>`;
   else if (S.view === 'app') {
-    const body = { hoje: hojeHTML, resumo: resumoHTML, casa: casaHTML, metas: metasHTML, ajustes: ajustesHTML }[S.tab]();
+    const offline = S.offline ? `<p class="note" role="status" style="color:var(--o)">Sem conexão com sua conta. O que você registrar agora fica no aparelho e é enviado quando a conta abrir. <button class="x" data-a="retryDb" style="width:auto;padding:0 6px">Tentar de novo</button></p>` : '';
+    const body = offline + { hoje: hojeHTML, agenda: agendaHTML, resumo: resumoHTML, casa: casaHTML, metas: metasHTML, ajustes: ajustesHTML }[S.tab]();
     html = `<main>${body}</main><nav>${NAV.map(([k, l, ic]) => `<button class="${S.tab === k ? 'on' : ''}" data-a="tab" data-v="${k}" ${S.tab === k ? 'aria-current="page"' : ''}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg>${l}</button>`).join('')}</nav>`;
     if (S.ui.toast) html += `<div class="toast" role="status"><span>${esc(S.ui.toast.text)}</span>${S.ui.toast.undo ? '<button data-a="undo">Desfazer</button>' : ''}</div>`;
     html += sheetHTML();
@@ -576,9 +983,11 @@ function tick() {
   if (S.tab === 'hoje') {
     const h = $('#hero'); if (h) h.innerHTML = heroHTML();
     const d = S.days[k];
+    const nowT = Date.now(), sig = d ? d.sessions.map(s => sessState(s, nowT)).join() : '';
+    if (sig !== S.ui.sessSig) { S.ui.sessSig = sig; if (!(document.activeElement && document.activeElement.dataset && document.activeElement.dataset.in)) { render(); return; } }
     if (d) document.querySelectorAll('[data-live]').forEach(el => {
-      const s = d.sessions.find(x => x.id === el.dataset.id); if (!s) return;
-      const sec = ((s.end || Date.now()) - s.start) / 1000;
+      const s = d.sessions.find(x => x.id === el.dataset.id); if (!s || sessState(s, nowT) === 'agendado') return;
+      const sec = sessSec(s, nowT);
       el.textContent = el.dataset.live === 'sess' ? hms(sec) : '+' + money(sec / 3600 * s.r);
     });
     const f = $('#flipv'); if (f) { const st = dayStats(k, secOfDay(new Date())); f.textContent = S.ui.heroMoney ? hm(st.total) : money(st.totalMoney + st.apoMoney); }
@@ -606,15 +1015,33 @@ function act(a, v, el) {
       if (np.sel.free && num(np.src.free.v) > 0) { const fk = np.kinds.find(k => k.n === 'Freelance'); if (fk && !S.onb.edit) fk.r = num(np.src.free.v); }
       S.profile = np; saveProfile(); const goCasa = np.together && !S.onb.edit; S.onb = null; S.view = 'app'; S.tab = goCasa ? 'casa' : (S.tab || 'hoje'); if (goCasa) S.ui.pf = { name: '', rel: 'Parceiro(a)', kind: 'clt', v: '', inH: 8, outH: 17, hw: 10 }; window.scrollTo(0, 0); break;
     }
-    case 'tab': S.tab = v; S.ui.picker = false; window.scrollTo(0, 0); render(); window.scrollTo(0, 0); return;
+    case 'retryDb': boot(); return;
+    case 'tab': S.tab = v; S.ui.picker = false; S.ui.agCheer = null; if (v === 'agenda') S.ui.agDay = null; window.scrollTo(0, 0); render(); window.scrollTo(0, 0); return;
     case 'flip': S.ui.heroMoney = !S.ui.heroMoney; break;
-    case 'picker': S.ui.picker = !S.ui.picker; break;
+    case 'picker': S.ui.picker = !S.ui.picker; S.ui.ex = S.ui.picker ? { kind: p.kinds[0] ? p.kinds[0].id : '', r: p.kinds[0] ? String(p.kinds[0].r).replace('.', ',') : '', from: '', to: '', err: '' } : null; break;
+    case 'exKind': { const kd = p.kinds.find(x => x.id === v); if (!kd || !S.ui.ex) return; S.ui.ex.kind = kd.id; S.ui.ex.r = String(kd.r).replace('.', ','); S.ui.ex.err = ''; break; }
+    case 'exNow': case 'exSlot': {
+      const ex = S.ui.ex; if (!ex) return; const kd = p.kinds.find(x => x.id === ex.kind);
+      if (!kd) { ex.err = 'Escolha a atividade.'; break; }
+      const r = num(ex.r); if (!(r > 0)) { ex.err = 'Coloque quanto quer ganhar por hora.'; break; }
+      const d = day(today), now = Date.now();
+      if (a === 'exNow') {
+        d.sessions.forEach(s => { const st = sessState(s, now); if (st === 'contando' || st === 'pausado') sessStop(s, now); });
+        d.sessions.push({ id: uid(), n: kd.n, r, start: now, end: null });
+      } else {
+        const slot = sessSlot(new Date(), ex.from, ex.to); if (slot.error) { ex.err = slot.error; break; }
+        d.sessions.push({ id: uid(), n: kd.n, r, start: slot.start, end: slot.end });
+        toast(slot.start > now ? kd.n + ' programado' : kd.n + ' lançado no seu dia');
+      }
+      S.ui.picker = false; S.ui.ex = null; saveDay(today); break;
+    }
+    case 'pauseSess': case 'resumeSess': { const d = day(today), s = d.sessions.find(x => x.id === v); if (!s) return; (a === 'pauseSess' ? sessPause : sessResume)(s, Date.now()); saveDay(today); break; }
     case 'startSess': {
       const kd = p.kinds.find(x => x.id === v); if (!kd) return; const d = day(today), now = Date.now();
-      d.sessions.forEach(s => { if (!s.end) s.end = now; });
+      d.sessions.forEach(s => { const st = sessState(s, now); if (st === 'contando' || st === 'pausado') sessStop(s, now); });
       d.sessions.push({ id: uid(), n: kd.n, r: kd.r, start: now, end: null }); S.ui.picker = false; saveDay(today); break;
     }
-    case 'stopSess': { const d = day(today), s = d.sessions.find(x => x.id === v); if (s) { s.end = Date.now(); saveDay(today); toast(s.n + ': ' + hm((s.end - s.start) / 1000) + ' somados ao seu dia'); } break; }
+    case 'stopSess': { const d = day(today), s = d.sessions.find(x => x.id === v); if (s) { const now = Date.now(); sessStop(s, now); saveDay(today); toast(s.n + ': ' + hm(sessSec(s, now)) + ' somados ao seu dia'); } break; }
     case 'delSess': { const d = day(today), i = d.sessions.findIndex(x => x.id === v); if (i < 0) return; const [s] = d.sessions.splice(i, 1); saveDay(today); toast('Atividade apagada', () => { d.sessions.splice(i, 0, s); saveDay(today); }); break; }
     case 'toggleOff': { const d = day(today); d.off = !d.off; saveDay(today); break; }
     case 'lossCat': S.ui.lossCat = v; break;
@@ -628,6 +1055,64 @@ function act(a, v, el) {
     case 'delExp': { const [k, id] = v.split('|'); const d = S.days[k]; if (!d) return; const i = d.exp.findIndex(x => x.id === id); if (i < 0) return; const [e] = d.exp.splice(i, 1); saveDay(k); toast('Gasto apagado', () => { d.exp.splice(i, 0, e); saveDay(k); }); break; }
     case 'undo': if (S.ui.toast && S.ui.toast.undo) S.ui.toast.undo(); S.ui.toast = null; break;
     case 'period': S.ui.period = v; break;
+    case 'bkOpen': {
+      const t = new Date(), first = keyOf(new Date(t.getFullYear(), t.getMonth(), 1));
+      S.ui.bk = { from: first, to: keyOf(t), kind: (p.kinds[0] || {}).id, loss: LOSS[0], rows: {} }; bulkLoad(); S.ui.sheet = 'bulk'; break;
+    }
+    case 'bkQuick': { const t = new Date(); S.ui.bk.to = keyOf(t); if (v === 'mes') S.ui.bk.from = keyOf(new Date(t.getFullYear(), t.getMonth(), 1)); else { const d = new Date(t); d.setDate(t.getDate() - 6); S.ui.bk.from = keyOf(d); } bulkLoad(); break; }
+    case 'bkWork': { const row = S.ui.bk.rows[v]; if (row) row.work = !row.work; break; }
+    case 'bkAllWork': { const r = bulkKeys(); const all = r.keys.filter(bkWeekday).every(k => S.ui.bk.rows[k] && S.ui.bk.rows[k].work); r.keys.filter(bkWeekday).forEach(k => { S.ui.bk.rows[k].work = !all; }); break; }
+    case 'bkKind': S.ui.bk.kind = v; break;
+    case 'bkLoss': S.ui.bk.loss = v; break;
+    case 'bkSave': {
+      const r = bulkKeys(); if (r.error || !r.keys.length) return;
+      const kind = p.kinds.find(x => x.id === S.ui.bk.kind) || p.kinds[0];
+      const out = bulkApply(S.days, r.keys, S.ui.bk.rows, kind, S.ui.bk.loss);
+      const before = {}; r.keys.forEach(k => { before[k] = S.days[k] ? JSON.parse(JSON.stringify(S.days[k])) : null; });
+      r.keys.forEach(k => { S.days[k] = out[k]; saveDay(k); });
+      S.ui.sheet = null;
+      toast(r.keys.length + ' dia(s) lançados no seu histórico', () => { r.keys.forEach(k => { S.days[k] = before[k] || { sessions: [], lost: [], exp: [], off: false }; saveDay(k); }); });
+      break;
+    }
+    case 'agNew': S.ui.ag = { id: null, t: '', d: S.ui.agDay && S.ui.agDay >= today ? S.ui.agDay : today, h: '', note: '', error: '' }; S.ui.sheet = 'agenda'; break;
+    case 'agEdit': { const x = S.agenda.items.find(i => i.id === v); if (!x) return; S.ui.ag = { id: x.id, t: x.t, d: x.d, h: x.h, note: x.note || '', error: '' }; S.ui.sheet = 'agenda'; break; }
+    case 'agQuick': S.ui.ag.d = v; break;
+    case 'agSave': {
+      const f = S.ui.ag, r = agendaItem(f, f.id || uid());
+      if (r.error) { f.error = r.error; break; }
+      const old = f.id ? S.agenda.items.find(i => i.id === f.id) : null;
+      if (old) Object.assign(old, { t: r.item.t, d: r.item.d, h: r.item.h, note: r.item.note });
+      else S.agenda.items.push(r.item);
+      saveAgenda(); S.ui.sheet = null; S.ui.ag = null; S.ui.agDay = r.item.d;
+      if (!old) { const d = dateOf(r.item.d); toast('Anotado para ' + (r.item.d === today ? 'hoje' : d.getDate() + '/' + pad(d.getMonth() + 1)) + (r.item.h ? ' às ' + r.item.h : '')); }
+      break;
+    }
+    case 'agDel': {
+      const i = S.agenda.items.findIndex(x => x.id === S.ui.ag.id); if (i < 0) return;
+      const [x] = S.agenda.items.splice(i, 1); saveAgenda(); S.ui.sheet = null; S.ui.ag = null;
+      toast('Atividade apagada', () => { S.agenda.items.splice(i, 0, x); saveAgenda(); }); break;
+    }
+    case 'agDone': {
+      const before = S.agenda.items, x = before.find(i => i.id === v); if (!x) return;
+      S.agenda.items = agendaToggle(before, v, Date.now()); saveAgenda();
+      const undo = () => { S.agenda.items = before; S.ui.agCheer = null; saveAgenda(); };
+      if (!x.done) { const c = agendaCheer(agendaProgress(S.agenda.items, today), S.ui.agLast, Math.random()); S.ui.agLast = c.idx; S.ui.agCheer = c.text; toast(c.text, undo); }
+      else { S.ui.agCheer = null; toast('Desmarcada: ' + x.t, undo); }
+      break;
+    }
+    case 'agToday': { const x = S.agenda.items.find(i => i.id === v); if (!x) return; const was = x.d; x.d = today; saveAgenda(); toast('Passou para hoje', () => { x.d = was; saveAgenda(); }); break; }
+    case 'agImport': S.ui.agImp = { text: '', d: S.ui.agDay && S.ui.agDay >= today ? S.ui.agDay : today }; S.ui.sheet = 'agImport'; break;
+    case 'agImpDay': S.ui.agImp.d = v; break;
+    case 'agImpSave': {
+      const r = agendaImport(S.agenda.items, S.ui.agImp.text, S.ui.agImp.d, today, uid);
+      if (!r.added.length) { toast(r.skipped ? 'Essas atividades já estão na agenda' : 'Cole pelo menos uma atividade'); break; }
+      const ids = new Set(r.added.map(x => x.id));
+      S.agenda.items.push(...r.added); saveAgenda(); S.ui.sheet = null; S.ui.agImp = null;
+      toast(r.added.length + ' atividade(s) na agenda', () => { S.agenda.items = S.agenda.items.filter(x => !ids.has(x.id)); saveAgenda(); });
+      break;
+    }
+    case 'agPick': S.ui.agDay = v; break;
+    case 'agWeek': { const d = dateOf(S.ui.agDay || today); d.setDate(d.getDate() + +v); S.ui.agDay = keyOf(d); break; }
     case 'pfOpen': S.ui.pf = { name: '', rel: 'Parceiro(a)', kind: 'clt', v: '', inH: 8, outH: 17, hw: 10 }; break;
     case 'pfClose': S.ui.pf = null; break;
     case 'pfRel': S.ui.pf.rel = v; break;
@@ -645,7 +1130,7 @@ function act(a, v, el) {
     case 'confirm': S.ui.confirm = v; S.ui.sheet = 'confirm'; break;
     case 'doReset': {
       if (S.ui.confirm === 'today') { S.days[today] = { sessions: [], lost: [], exp: [], off: false }; saveDay(today); }
-      else { const keys = Object.keys(S.days); S.days = {}; keys.forEach(k => persist('day-' + k, { sessions: [], lost: [], exp: [], off: false })); S.days = {}; S.profile = newProfile(); saveProfile(); S.ui.sheet = null; S.ui.confirm = null; startOnb(false); return; }
+      else { const keys = Object.keys(S.days); S.days = {}; keys.forEach(k => persist('day-' + k, { sessions: [], lost: [], exp: [], off: false })); S.days = {}; S.agenda = { items: [] }; saveAgenda(); S.profile = newProfile(); saveProfile(); S.ui.sheet = null; S.ui.confirm = null; startOnb(false); return; }
       S.ui.sheet = null; S.ui.confirm = null; break;
     }
     default: return;
@@ -663,6 +1148,23 @@ document.addEventListener('input', e => {
   const val = el.value;
   if (k === 'onbV') { S.onb.p.src[el.dataset.k].v = val; const inc = income(S.onb.p); const r = $('#onb-rate'), m = $('#onb-month'); if (r) r.textContent = money(inc.hourly) + ' / hora'; if (m) m.textContent = money(inc.month) + ' por mês · ' + Math.round(inc.hours) + 'h de trabalho'; }
   else if (k === 'price' || k === 'item') { S.ui[k] = val; const pm = perMin(), pv = num(S.ui.price); const t = $('#price-t'), d = $('#price-d'); if (t) t.textContent = pv > 0 && pm > 0 ? hm(pv / pm * 60) : '—'; if (d) d.textContent = priceDays(pv); }
+  else if (k === 'bkFrom' || k === 'bkTo') { S.ui.bk[k === 'bkFrom' ? 'from' : 'to'] = val; bulkLoad(); render(); }
+  else if (k === 'bkExt' || k === 'bkLost') { const row = S.ui.bk.rows[el.dataset.k]; if (row) row[k === 'bkExt' ? 'ext' : 'lost'] = num(val); }
+  else if (k === 'bkAllExt' || k === 'bkAllLost') {
+    const f = k === 'bkAllExt' ? 'ext' : 'lost', n = num(val);
+    bulkKeys().keys.forEach(kk => { if (S.ui.bk.rows[kk]) S.ui.bk.rows[kk][f] = n; });
+    document.querySelectorAll('[data-in="' + (f === 'ext' ? 'bkExt' : 'bkLost') + '"]').forEach(i => { i.value = val; });
+  }
+  else if (k === 'exR' || k === 'exFrom' || k === 'exTo') { if (S.ui.ex) { S.ui.ex[{ exR: 'r', exFrom: 'from', exTo: 'to' }[k]] = val; S.ui.ex.err = ''; } }
+  else if (k === 'agT' || k === 'agH' || k === 'agNote') { if (S.ui.ag) S.ui.ag[k === 'agT' ? 't' : k === 'agH' ? 'h' : 'note'] = val; }
+  else if (k === 'agPaste' || k === 'agImpD') {
+    if (!S.ui.agImp) return;
+    if (k === 'agImpD') { S.ui.agImp.d = val; render(); return; }
+    S.ui.agImp.text = val;
+    const r = agendaImport(S.agenda.items, val, S.ui.agImp.d, keyOf(new Date()), () => 'x'), el2 = $('#ag-imp-sum');
+    if (el2) el2.textContent = agImportSummary(r, r.added.filter(x => x.d !== S.ui.agImp.d || x.h).length);
+  }
+  else if (k === 'agD') { if (S.ui.ag) { S.ui.ag.d = val; render(); } }
   else if (k === 'pfName') S.ui.pf.name = val;
   else if (k === 'pfV') S.ui.pf.v = val;
   else if (k === 'kindN' || k === 'kindR') { const kd = S.profile.kinds.find(x => x.id === el.dataset.k); if (!kd) return; if (k === 'kindN') kd.n = val.slice(0, 40) || 'Atividade'; else kd.r = num(val); saveProfile(); }
